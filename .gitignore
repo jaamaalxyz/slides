@@ -1,0 +1,4 @@
+# Lecture material and scratch files are never published
+*.pdf
+scratch_*
+.DS_Store
