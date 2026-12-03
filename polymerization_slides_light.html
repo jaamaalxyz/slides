@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Polymerization (Light)</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: Segoe UI, Arial, sans-serif;
+            background: #dfe8ef;
+            color: #12355b
+        }
+
+        .slide {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            padding: 5vh 7vw;
+            background: linear-gradient(135deg, #ffffff, #f5f9fc, #e8f1f8)
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center
+        }
+
+        h1 {
+            font-size: 4.2vw;
+            margin: 0 0 2vh;
+            color: #f28c28
+        }
+
+        h2 {
+            font-size: 3vw;
+            margin: 0 0 3vh;
+            color: #f28c28;
+            border-bottom: 3px solid #0f9d8a;
+            padding-bottom: 1vh
+        }
+
+        li,
+        p {
+            font-size: 2vw;
+            line-height: 1.5
+        }
+
+        .sub {
+            color: #3d6b7a;
+            font-size: 1.8vw
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 1.7vw
+        }
+
+        td,
+        th {
+            border: 1px solid #b8c9d6;
+            padding: 1vh 1vw;
+            text-align: left
+        }
+
+        th {
+            background: #0f9d8a;
+            color: #073
+        }
+
+        code {
+            background: #0007;
+            padding: .2vh .5vw;
+            border-radius: 5px;
+            color: #f28c28
+        }
+
+        .n {
+            position: fixed;
+            bottom: 2vh;
+            right: 3vw;
+            color: #567;
+            font-size: 1.2vw
+        }
+
+        @media print {
+            .slide {
+                display: flex !important;
+                page-break-after: always;
+                height: 100vh
+            }
+
+            .n {
+                display: none
+            }
+        }
+
+        .fig {
+            width: 100%;
+            height: 22vh;
+            margin-top: 1.5vh;
+        }
+
+        .fig text {
+            fill: #12355b;
+            font-family: Segoe UI, Arial, sans-serif;
+        }
+
+        .fig .lbl {
+            font-size: 15px;
+            fill: #3d6b7a;
+        }
+
+        .fig .big {
+            font-size: 26px;
+        }
+
+        .bead {
+            fill: #0f9d8a;
+            stroke: #12355b;
+            stroke-width: 2;
+            transition: all .3s;
+        }
+
+        .bead2 {
+            fill: #f28c28;
+            stroke: #12355b;
+            stroke-width: 2;
+        }
+
+        .bond {
+            stroke: #12355b;
+            stroke-width: 3;
+            fill: none;
+            stroke-linecap: round;
+        }
+
+        .draw {
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+        }
+
+        .slide.active .draw {
+            animation: draw 2.5s ease forwards .3s;
+        }
+
+        @keyframes draw {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .slide.active .pop {
+            animation: pop .8s ease both;
+        }
+
+        @keyframes pop {
+            from {
+                opacity: 0;
+                transform: scale(.4);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .fig g.hov {
+            cursor: pointer;
+            transition: transform .3s;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .fig g.hov:hover {
+            transform: scale(1.08);
+        }
+
+        .fig g.hov:hover .bond {
+            stroke: #f28c28;
+        }
+
+        .slide.active .spin {
+            animation: spin 6s linear infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .slide.active .wob {
+            animation: wob 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes wob {
+            from {
+                transform: translateY(-4px);
+            }
+
+            to {
+                transform: translateY(4px);
+            }
+        }
+
+        .split {
+            display: flex;
+            align-items: center;
+            gap: 3vw;
+        }
+
+        .split .txt {
+            flex: 1.25;
+        }
+
+        .split .vis {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .split li,
+        .split p {
+            font-size: 1.7vw;
+            line-height: 1.45;
+        }
+
+        .split h3 {
+            color: #0f9d8a;
+            font-size: 2vw;
+            margin: 0 0 1vh;
+        }
+
+        .fig.vis {
+            width: 100%;
+            height: auto;
+            max-height: 68vh;
+            margin: 0;
+            background: #12355b0d;
+            border-radius: 16px;
+            padding: 8px;
+        }
+
+        .fig .nm {
+            font-size: 20px;
+            fill: #f28c28;
+        }
+
+        .fig .cl {
+            fill: #0f9d8a;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .box {
+            fill: #ffffff;
+            stroke: #0f9d8a;
+            stroke-width: 2;
+            transition: all .3s;
+        }
+
+        .hov:hover .box {
+            fill: #0f9d8a55;
+        }
+
+        h1 {
+            color: #12355b;
+        }
+
+        h2 {
+            color: #12355b;
+            border-bottom: 3px solid #0f9d8a;
+        }
+
+        th {
+            background: #12355b;
+            color: #fff;
+        }
+
+        tr:nth-child(even) td {
+            background: #eaf3f8;
+        }
+
+        td {
+            background: #fff;
+        }
+
+        .fig .nm {
+            fill: #c96a00;
+        }
+
+        .fig .cl {
+            fill: #0f9d8a;
+        }
+
+        .split h3 {
+            color: #0f9d8a;
+        }
+
+        .sub {
+            color: #3d6b7a;
+        }
+
+        .box {
+            stroke: #0f9d8a;
+        }
+
+        .hov:hover .box {
+            fill: #0f9d8a22;
+        }
+
+        .bead {
+            fill: #0f9d8a;
+            stroke: #12355b;
+        }
+
+        .bead2 {
+            fill: #f28c28;
+            stroke: #12355b;
+        }
+
+        .slide {
+            border-top: 8px solid #0f9d8a;
+        }
+
+        b {
+            color: #0b6e61;
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="slide active" style="position:relative">
+        <svg viewBox="0 0 300 280" aria-label="Live polymerization animation"
+            style="position:absolute;top:3vh;right:3vw;width:20vw;height:auto;pointer-events:none"><text x="10" y="272"
+                style="font:14px Segoe UI,Arial;fill:#3d6b7a">monomers + monomers + ... &#8594; polymer</text>
+            <line x1="40" y1="235" x2="72" y2="229" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.120;0.150;0.93;1" />
+            </line>
+            <line x1="72" y1="229" x2="104" y2="191" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.210;0.240;0.93;1" />
+            </line>
+            <line x1="104" y1="191" x2="136" y2="185" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.300;0.330;0.93;1" />
+            </line>
+            <line x1="136" y1="185" x2="168" y2="147" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.390;0.420;0.93;1" />
+            </line>
+            <line x1="168" y1="147" x2="200" y2="141" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.480;0.510;0.93;1" />
+            </line>
+            <line x1="200" y1="141" x2="232" y2="103" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.570;0.600;0.93;1" />
+            </line>
+            <line x1="232" y1="103" x2="264" y2="97" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.660;0.690;0.93;1" />
+            </line>
+            <line x1="264" y1="97" x2="296" y2="59" stroke="#12355b" stroke-width="4" stroke-linecap="round"
+                opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.750;0.780;0.93;1" />
+            </line>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.080;0.110;0.93;1" />
+                <circle cx="40" cy="235" r="13" fill="#0f9d8a" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.170;0.200;0.93;1" />
+                <circle cx="72" cy="229" r="13" fill="#f28c28" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.260;0.290;0.93;1" />
+                <circle cx="104" cy="191" r="13" fill="#0f9d8a" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.350;0.380;0.93;1" />
+                <circle cx="136" cy="185" r="13" fill="#f28c28" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.440;0.470;0.93;1" />
+                <circle cx="168" cy="147" r="13" fill="#0f9d8a" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.530;0.560;0.93;1" />
+                <circle cx="200" cy="141" r="13" fill="#f28c28" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.620;0.650;0.93;1" />
+                <circle cx="232" cy="103" r="13" fill="#0f9d8a" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.710;0.740;0.93;1" />
+                <circle cx="264" cy="97" r="13" fill="#f28c28" stroke="#12355b" stroke-width="2" />
+            </g>
+            <g opacity="0">
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0"
+                    keyTimes="0;0.800;0.830;0.93;1" />
+                <circle cx="296" cy="59" r="13" fill="#0f9d8a" stroke="#12355b" stroke-width="2" />
+            </g>
+            <circle cx="30" cy="40" r="9" fill="#3d6b7a" stroke="#12355b" stroke-width="1.5">
+                <animateTransform attributeName="transform" type="translate" dur="3.0s" repeatCount="indefinite"
+                    values="0 0; -8 -10; 0 0" />
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;0.2;1"
+                    keyTimes="0;0.5;0.8;1" />
+            </circle>
+            <circle cx="110" cy="25" r="9" fill="#3d6b7a" stroke="#12355b" stroke-width="1.5">
+                <animateTransform attributeName="transform" type="translate" dur="3.7s" repeatCount="indefinite"
+                    values="0 0; 8 -10; 0 0" />
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;0.2;1"
+                    keyTimes="0;0.5;0.8;1" />
+            </circle>
+            <circle cx="200" cy="50" r="9" fill="#3d6b7a" stroke="#12355b" stroke-width="1.5">
+                <animateTransform attributeName="transform" type="translate" dur="4.4s" repeatCount="indefinite"
+                    values="0 0; -8 -10; 0 0" />
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;0.2;1"
+                    keyTimes="0;0.5;0.8;1" />
+            </circle>
+            <circle cx="260" cy="110" r="9" fill="#3d6b7a" stroke="#12355b" stroke-width="1.5">
+                <animateTransform attributeName="transform" type="translate" dur="5.1s" repeatCount="indefinite"
+                    values="0 0; 8 -10; 0 0" />
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;0.2;1"
+                    keyTimes="0;0.5;0.8;1" />
+            </circle>
+            <circle cx="250" cy="190" r="9" fill="#3d6b7a" stroke="#12355b" stroke-width="1.5">
+                <animateTransform attributeName="transform" type="translate" dur="5.8s" repeatCount="indefinite"
+                    values="0 0; -8 -10; 0 0" />
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;0.2;1"
+                    keyTimes="0;0.5;0.8;1" />
+            </circle>
+            <circle cx="60" cy="110" r="9" fill="#3d6b7a" stroke="#12355b" stroke-width="1.5">
+                <animateTransform attributeName="transform" type="translate" dur="6.5s" repeatCount="indefinite"
+                    values="0 0; 8 -10; 0 0" />
+                <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;0.2;1"
+                    keyTimes="0;0.5;0.8;1" />
+            </circle>
+        </svg>
+        <h1>Polymerization</h1>
+        <p>Types, Mechanism and Applications of Polymers</p>
+        <p class="sub">Course Name & Code: Chemistry (CHEM-1103)<br>Course Teacher: Most. Nusrat Jahan,
+            Lecturer<br>Ahsania Mission University of Science and Technology (AMUST), Rajshahi<br><br>Presented
+            by:<br>Md. Jamal Uddin<br>ID: 1012620005101018<br>Batch: 7th, BSc in CSE, 1st Year 1st Semester</p>
+    </section>
+
+
+    <section class="slide">
+        <h2>Polymers &amp; Monomers</h2>
+        <div class="split">
+            <div class="txt">
+                <ul>
+                    <li><b>Polymers</b> are high molecular weight compounds obtained by repeated union of simple
+                        molecules (Monomers).</li>
+                    <li>Ex: Starch, Polyvinyl chloride, Polyethylene, Nylon 6,6 etc.</li>
+                    <li><b>Monomer</b> is a simple repetitive unit which, when joined together in large numbers, gives
+                        rise to a polymer. These are the building blocks of a polymer.</li>
+                    <li>Ex: Vinyl chloride, ethylene, propylene etc.</li>
+                </ul>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <text class="lbl" x="20" y="30">Monomers (simple repetitive units)</text>
+                <circle class="bead pop" style="animation-delay:0.0s" cx="50" cy="75" r="20" />
+                <circle class="bead pop" style="animation-delay:0.15s" cx="114" cy="75" r="20" />
+                <circle class="bead pop" style="animation-delay:0.3s" cx="178" cy="75" r="20" />
+                <circle class="bead pop" style="animation-delay:0.44999999999999996s" cx="242" cy="75" r="20" />
+                <circle class="bead pop" style="animation-delay:0.6s" cx="306" cy="75" r="20" />
+                <circle class="bead pop" style="animation-delay:0.75s" cx="370" cy="75" r="20" />
+                <path class="bond" d="M210 120 V180" />
+                <path class="bond" d="M195 165 L210 182 L225 165" />
+                <text class="lbl" x="228" y="155">repeated union</text>
+                <path class="bond draw" d="M50 260 H370" />
+                <circle class="bead2 pop" style="animation-delay:1.2s" cx="50" cy="260" r="13" />
+                <circle class="bead2 pop" style="animation-delay:1.3499999999999999s" cx="114" cy="260" r="13" />
+                <circle class="bead2 pop" style="animation-delay:1.5s" cx="178" cy="260" r="13" />
+                <circle class="bead2 pop" style="animation-delay:1.65s" cx="242" cy="260" r="13" />
+                <circle class="bead2 pop" style="animation-delay:1.7999999999999998s" cx="306" cy="260" r="13" />
+                <circle class="bead2 pop" style="animation-delay:1.95s" cx="370" cy="260" r="13" />
+                <text class="lbl" x="20" y="310">Polymer (high molecular weight)</text>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h2>Classification: A. Based on Source</h2>
+        <div class="split">
+            <div class="txt">
+                <ol>
+                    <li><b>Natural Polymers:</b> found in plants and animals. Ex: Proteins, Cellulose, Starch, Resins,
+                        Rubber etc.</li>
+                    <li><b>Semi-synthetic Polymers:</b> cellulose derivatives. Ex: Cellulose acetate (rayon), Cellulose
+                        nitrate etc.</li>
+                    <li><b>Synthetic Polymers:</b> man-made. Ex: Plastic (polythene), Synthetic fibres (nylon 6,6),
+                        Synthetic rubbers (Buna-S) etc.</li>
+                </ol>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <g class="hov">
+                    <rect class="box" x="130" y="15" width="160" height="45" rx="10" /><text class="big" x="165" y="46"
+                        style="font-size:22px">Polymers</text>
+                </g>
+                <path class="bond draw" d="M210 60 V90 M70 90 H350 M70 90 V120 M210 90 V120 M350 90 V120" />
+                <g class="hov">
+                    <rect class="box" x="10" y="120" width="120" height="60" rx="10" /><text class="lbl" x="28"
+                        y="145">Natural</text><text class="lbl" x="22" y="167">(plants, animals)</text>
+                </g>
+                <g class="hov">
+                    <rect class="box" x="150" y="120" width="120" height="60" rx="10" /><text class="lbl" x="158"
+                        y="145">Semi-synthetic</text><text class="lbl" x="162" y="167">(cellulose deriv.)</text>
+                </g>
+                <g class="hov">
+                    <rect class="box" x="290" y="120" width="120" height="60" rx="10" /><text class="lbl" x="315"
+                        y="145">Synthetic</text><text class="lbl" x="313" y="167">(man-made)</text>
+                </g>
+                <text class="nm" x="28" y="225">Starch</text><text class="nm" x="22" y="255">Cellulose</text><text
+                    class="nm" x="28" y="285">Rubber</text>
+                <text class="nm" x="165" y="225">Rayon</text><text class="nm" x="150" y="255">Cellulose</text><text
+                    class="nm" x="152" y="285">nitrate</text>
+                <text class="nm" x="305" y="225">Polythene</text><text class="nm" x="305" y="255">Nylon 6,6</text><text
+                    class="nm" x="310" y="285">Buna-S</text>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h2>Classification: B. Based on Structure</h2>
+        <div class="split">
+            <div class="txt">
+                <ol>
+                    <li><b>Linear Polymers:</b> long and straight chains. Ex: High density polythene, PVC, Nylon 66,
+                        Polymethyl methacrylate.</li>
+                    <li><b>Branched Polymers:</b> linear chains having some branches. Ex: Low-density polythene (plastic
+                        bags), Glycogen, Starch.</li>
+                    <li><b>Cross-linked Polymers:</b> formed from bi-functional and tri-functional monomers; strong
+                        covalent bonds between linear chains. Ex: Vulcanized rubber, Urea formaldehyde resins.</li>
+                </ol>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <g class="hov">
+                    <path class="bond draw"
+                        d="M40 50 L68 68 L96 50 L124 68 L152 50 L180 68 L208 50 L236 68 L264 50 L292 68 L320 50 L348 68" />
+                    <text class="lbl" x="40" y="95">Linear: HDPE, PVC, Nylon 66</text>
+                </g>
+                <g class="hov">
+                    <path class="bond draw"
+                        d="M40 150 L68 168 L96 150 L124 168 L152 150 L180 168 L208 150 L236 168 L264 150 L292 168 L320 150 L348 168" />
+                    <path class="bond" d="M96 150 l12 -34 l16 -18" />
+                    <path class="bond" d="M180 168 l12 -34 l16 -18" />
+                    <path class="bond" d="M264 150 l12 -34 l16 -18" /><text class="lbl" x="40" y="205">Branched: LDPE,
+                        glycogen, starch</text>
+                </g>
+                <g class="hov">
+                    <path class="bond" d="M40 235 h340" />
+                    <path class="bond" d="M40 265 h340" />
+                    <path class="bond" d="M40 295 h340" />
+                    <path class="bond" d="M100 235 v60" stroke="#f28c28" />
+                    <path class="bond" d="M190 235 v60" stroke="#f28c28" />
+                    <path class="bond" d="M280 235 v60" stroke="#f28c28" />
+                    <path class="bond" d="M350 235 v60" stroke="#f28c28" /><text class="lbl" x="40"
+                        y="325">Cross-linked: vulcanized rubber</text>
+                </g>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h2>Classification: C. Based on Thermal Response</h2>
+        <div class="split">
+            <div class="txt">
+                <ol>
+                    <li><b>Thermoplastic Polymers:</b> soften on heating and stiffen on cooling. Ex: Polyethylene, PVC,
+                        nylon etc.</li>
+                    <li><b>Thermosetting Polymers:</b> become infusible and insoluble mass on heating. Ex: Bakelite,
+                        Urea-formaldehyde resins etc.</li>
+                </ol>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <text class="nm" x="20" y="30">Thermoplastic</text>
+                <path class="bond" d="M20 50 h110" />
+                <path class="bond" d="M20 72 h110" />
+                <path class="bond" d="M20 94 h110" /><text class="big" x="150" y="85"
+                    style="font-size:30px">&#128293;&#8594;</text>
+                <path class="bond wob" style="animation-delay:0.0s" d="M240 50 q15 -12 30 0 t30 0 t30 0 t30 0" />
+                <path class="bond wob" style="animation-delay:0.2s" d="M240 72 q15 -12 30 0 t30 0 t30 0 t30 0" />
+                <path class="bond wob" style="animation-delay:0.4s" d="M240 94 q15 -12 30 0 t30 0 t30 0 t30 0" />
+                <text class="lbl" x="20" y="135">softens on heating, stiffens on cooling</text>
+                <path class="bond" d="M20 160 H400" stroke-dasharray="6 8" style="opacity:.4" />
+                <text class="nm" x="20" y="195">Thermosetting</text>
+                <path class="bond" d="M60 215 v75" />
+                <path class="bond" d="M115 215 v75" />
+                <path class="bond" d="M170 215 v75" />
+                <path class="bond" d="M225 215 v75" />
+                <path class="bond" d="M280 215 v75" />
+                <path class="bond" d="M335 215 v75" />
+                <path class="bond" d="M60 215 h275" />
+                <path class="bond" d="M60 240 h275" />
+                <path class="bond" d="M60 265 h275" />
+                <path class="bond" d="M60 290 h275" />
+                <text class="lbl" x="20" y="325">infusible, insoluble mass on heating</text>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h2>Differences: Thermoplastic vs Thermosetting Polymers</h2>
+        <table style="font-size:1.5vw">
+            <tr>
+                <th>Thermoplastic Polymers</th>
+                <th>Thermosetting Polymers</th>
+            </tr>
+            <tr>
+                <td>1. Formed either by addition or by condensation polymerization</td>
+                <td>1. Formed by condensation polymerization reactions</td>
+            </tr>
+            <tr>
+                <td>2. Linear or branched structures</td>
+                <td>2. Three-dimensional cross-linked structures</td>
+            </tr>
+            <tr>
+                <td>3. Chains held by Van der Waals forces, dipole-dipole forces or hydrogen bonds</td>
+                <td>3. Chains held by strong covalent bonds called cross-links</td>
+            </tr>
+            <tr>
+                <td>4. Soften on heating and stiffen on cooling</td>
+                <td>4. Do not soften on heating</td>
+            </tr>
+            <tr>
+                <td>5. Examples: Polyethylene (PE)</td>
+                <td>5. Examples: Phenol-formaldehyde resin (PF), urea-formaldehyde resin, Bakelite</td>
+            </tr>
+        </table>
+    </section>
+
+    <section class="slide">
+        <h2>Polymerization</h2>
+        <div class="split">
+            <div class="txt">
+                <ul>
+                    <li>A chemical process through which a large number of monomer molecules react together to form a
+                        polymer.</li>
+                </ul>
+                <h3 style="margin-top:2vh">Types of Polymerization</h3>
+                <ol>
+                    <li><b>Addition Polymerization:</b> the molecules of the same monomer or different monomers add
+                        together on a large scale to form a polymer.</li>
+                    <li><b>Condensation Polymerization:</b> monomers join with loss of a small molecule (e.g.
+                        H&#8322;O).</li>
+                </ol>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <text class="lbl" x="20" y="30">n monomer molecules</text>
+                <circle class="bead pop" style="animation-delay:0.0s" cx="55" cy="75" r="22" />
+                <circle class="bead pop" style="animation-delay:0.2s" cx="130" cy="75" r="22" />
+                <circle class="bead pop" style="animation-delay:0.4s" cx="205" cy="75" r="22" />
+                <circle class="bead pop" style="animation-delay:0.6000000000000001s" cx="280" cy="75" r="22" />
+                <circle class="bead pop" style="animation-delay:0.8s" cx="355" cy="75" r="22" />
+                <text class="big" x="86" y="84">+</text><text class="big" x="161" y="84">+</text><text class="big"
+                    x="236" y="84">+</text><text class="big" x="311" y="84">+</text>
+                <path class="bond" d="M210 125 V190" />
+                <path class="bond" d="M195 175 L210 192 L225 175" />
+                <text class="lbl" x="228" y="165">polymerization</text>
+                <path class="bond draw" d="M55 250 H355" />
+                <circle class="bead2 pop" style="animation-delay:1.2s" cx="55" cy="250" r="15" />
+                <circle class="bead2 pop" style="animation-delay:1.4s" cx="130" cy="250" r="15" />
+                <circle class="bead2 pop" style="animation-delay:1.6s" cx="205" cy="250" r="15" />
+                <circle class="bead2 pop" style="animation-delay:1.8s" cx="280" cy="250" r="15" />
+                <circle class="bead2 pop" style="animation-delay:2.0s" cx="355" cy="250" r="15" />
+                <text class="lbl" x="20" y="305">polymer, repeating unit joined n times</text>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h2>Polyethylene</h2>
+        <div class="split">
+            <div class="txt">
+                <ul>
+                    <li><b>Preparation:</b> polymerization of ethylene at 1500 atm and 150&ndash;250&nbsp;&deg;C in
+                        presence of traces of oxygen / organic peroxide.</li>
+                    <li><b>Properties:</b> LDPE and HDPE depending on density; rigid, waxy white solid; crystallizes
+                        easily.</li>
+                    <li><b>Uses:</b> insulator parts, bottle caps, flexible bottles, pipes; LDPE for film, sheeting and
+                        water lines; HDPE for toys and household articles.</li>
+                </ul>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <g class="hov">
+                    <text class="cl" x="130" y="80" style="fill:#12355b">C</text><text class="cl" x="250" y="80"
+                        style="fill:#12355b">C</text>
+                    <path class="bond" d="M158 72 H245 M158 82 H245" />
+                    <path class="bond" d="M130 65 L105 40 M130 90 L105 115 M275 65 L300 40 M275 90 L300 115" />
+                    <text class="lbl" x="85" y="38">H</text><text class="lbl" x="85" y="130">H</text><text class="lbl"
+                        x="303" y="38">H</text><text class="lbl" x="303" y="130">H</text>
+                    <text class="nm" x="150" y="160">ethylene (monomer)</text>
+                </g>
+                <path class="bond" d="M210 175 V225" />
+                <path class="bond" d="M195 210 L210 227 L225 210" />
+                <text class="lbl" x="228" y="195">1500 atm, 150-250&#176;C</text><text class="lbl" x="228"
+                    y="213">O&#8322; / organic peroxide</text>
+                <g class="hov">
+                    <path class="bond draw" d="M20 270 L70 290 L120 270 L170 290 L220 270 L270 290 L320 270 L370 290" />
+                    <text class="lbl" x="20" y="320">polyethylene
+                        &#8211;(CH&#8322;&#8211;CH&#8322;)&#8345;&#8211;</text>
+                </g>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h2>PVC (Polyvinyl Chloride)</h2>
+        <div class="split">
+            <div class="txt">
+                <ul>
+                    <li><b>Preparation:</b> heating a water emulsion of vinyl chloride with a small amount of benzoyl
+                        peroxide or hydrogen peroxide in an autoclave under pressure.</li>
+                    <li><b>Properties:</b> colourless rigid material; high density, low softening point; resistant to
+                        light, atmospheric oxygen, inorganic acids and alkalis; most widely used synthetic plastic.</li>
+                    <li><b>Uses:</b> cable insulation, leather cloth, packing, toys, film, sheet, floor covering; pipes
+                        for corrosive chemicals in petrochemical factories.</li>
+                </ul>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <g class="hov">
+                    <text class="cl" x="130" y="80" style="fill:#12355b">C</text><text class="cl" x="250" y="80"
+                        style="fill:#12355b">C</text>
+                    <path class="bond" d="M158 72 H245 M158 82 H245" />
+                    <path class="bond" d="M130 65 L105 40 M130 90 L105 115 M275 65 L300 40 M275 90 L300 115" />
+                    <text class="lbl" x="85" y="38">H</text><text class="lbl" x="85" y="130">H</text><text class="lbl"
+                        x="303" y="38">H</text><text class="cl" x="303" y="130">Cl</text>
+                    <text class="nm" x="125" y="160">vinyl chloride (monomer)</text>
+                </g>
+                <path class="bond" d="M210 175 V225" />
+                <path class="bond" d="M195 210 L210 227 L225 210" />
+                <text class="lbl" x="228" y="195">benzoyl peroxide / H&#8322;O&#8322;</text><text class="lbl" x="228"
+                    y="213">water emulsion, autoclave</text>
+                <g class="hov">
+                    <path class="bond draw" d="M20 255 L70 275 L120 255 L170 275 L220 255 L270 275 L320 255 L370 275" />
+                    <path class="bond" d="M70 275 V295 M170 275 V295 M270 275 V295 M370 275 V295" />
+                    <text class="cl" x="58" y="315">Cl</text><text class="cl" x="158" y="315">Cl</text><text class="cl"
+                        x="258" y="315">Cl</text><text class="cl" x="358" y="315">Cl</text>
+                    <text class="nm" x="150" y="245" style="font-size:16px">PVC (polymer)</text>
+                </g>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h2>Polymer Degradation</h2>
+        <div class="split">
+            <div class="txt">
+                <ul>
+                    <li>A change in the chemical structure, physical properties, or appearance of a polymer under the
+                        influence of one or more environmental factors such as heat, light or chemicals.</li>
+                    <li><b>Types of degradation:</b> photoinduced, thermal, chemical and biological.</li>
+                </ul>
+            </div>
+            <svg class="fig vis" viewBox="0 0 420 340">
+                <g class="hov">
+                    <rect class="box" x="10" y="10" width="190" height="150" rx="14" />
+                    <g class="spin">
+                        <line class="bond" x1="136" y1="75" x2="152" y2="75" stroke="#f28c28" />
+                        <line class="bond" x1="125" y1="100" x2="136" y2="111" stroke="#f28c28" />
+                        <line class="bond" x1="100" y1="110" x2="100" y2="126" stroke="#f28c28" />
+                        <line class="bond" x1="74" y1="100" x2="63" y2="111" stroke="#f28c28" />
+                        <line class="bond" x1="64" y1="75" x2="48" y2="75" stroke="#f28c28" />
+                        <line class="bond" x1="74" y1="49" x2="63" y2="38" stroke="#f28c28" />
+                        <line class="bond" x1="99" y1="39" x2="99" y2="23" stroke="#f28c28" />
+                        <line class="bond" x1="125" y1="49" x2="136" y2="38" stroke="#f28c28" />
+                    </g>
+                    <circle cx="100" cy="75" r="24" fill="#f28c28" /><text class="lbl" x="22" y="150">1. Photoinduced
+                        (light)</text>
+                </g>
+                <g class="hov">
+                    <rect class="box" x="220" y="10" width="190" height="150" rx="14" />
+                    <path d="M315 40 q-30 40 0 75 q12 -28 30 -12 q22 -30 -10 -63 q-5 18 -20 0 z" fill="#ff7b54"
+                        stroke="#12355b" stroke-width="2" /><text class="lbl" x="250" y="150">2. Thermal (heat)</text>
+                </g>
+                <g class="hov">
+                    <rect class="box" x="10" y="180" width="190" height="150" rx="14" />
+                    <path d="M85 200 h30 M92 200 v32 l-25 40 h66 l-25 -40 v-32" fill="none" stroke="#12355b"
+                        stroke-width="3" />
+                    <path d="M72 262 h56 l6 10 h-68 z" fill="#0f9d8a" /><text class="lbl" x="20" y="320">3.
+                        Chemical</text>
+                </g>
+                <g class="hov">
+                    <rect class="box" x="220" y="180" width="190" height="150" rx="14" />
+                    <circle cx="290" cy="235" r="14" fill="#9b5de5" />
+                    <circle cx="335" cy="222" r="10" fill="#9b5de5" />
+                    <circle cx="320" cy="268" r="12" fill="#9b5de5" />
+                    <circle cx="272" cy="275" r="9" fill="#9b5de5" /><text class="lbl" x="235" y="320">4.
+                        Biological</text>
+                </g>
+            </svg>
+        </div>
+    </section>
+
+    <section class="slide">
+        <h1 style="margin-top:6vh">Thank You!</h1>
+        <p class="sub">Any questions?</p>
+    </section>
+
+    <div class="n" id="n"></div>
+    <script>
+        const s = [...document.querySelectorAll('.slide')]; let i = 0;
+        function show(k) { i = Math.max(0, Math.min(s.length - 1, k)); s.forEach((x, j) => x.classList.toggle('active', j == i)); n.textContent = (i + 1) + ' / ' + s.length }
+        addEventListener('keydown', e => { if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) show(i + 1); if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1); if (e.key == 'f') document.documentElement.requestFullscreen() });
+        addEventListener('click', () => show(i + 1)); show(0);
+    </script>
+</body>
+
+</html>
