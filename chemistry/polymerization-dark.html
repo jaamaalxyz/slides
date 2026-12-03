@@ -270,6 +270,21 @@
         .hov:hover .box {
             fill: #06d6a055;
         }
+    
+        :root { --ta: #06d6a0; --tb: #ffd166; --ti: #ffffff; }
+        .tymono { cursor: pointer; transition: transform .9s cubic-bezier(.3,1.4,.5,1); }
+        .tybob { animation: tybob 2.4s ease-in-out infinite alternate; }
+        @keyframes tybob { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+        .tymono.joined .tybob { animation: none; }
+        .tyc { stroke: var(--ti); stroke-width: 2.5; transition: r .2s; }
+        .tyc.c0 { fill: var(--ta); } .tyc.c1 { fill: var(--tb); }
+        .tymono:hover .tyc { r: 27; }
+        .fig text.tyt { fill: #fff; font-size: 18px; font-weight: bold; pointer-events: none; }
+        .ghost { fill: none; stroke: var(--ti); stroke-opacity: .35; stroke-width: 2; stroke-dasharray: 5 6; }
+        .tybond { stroke: var(--ti); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .4s .6s; }
+        .tybond.on { opacity: 1; }
+        .fig text.tydone { fill: var(--tb); font-size: 22px; font-weight: bold; opacity: 0; transition: opacity .5s; }
+        .fig text.tydone.on { opacity: 1; }
     </style>
 </head>
 
@@ -751,8 +766,20 @@
     </section>
 
     <section class="slide">
-        <h1 style="margin-top:6vh">Thank You!</h1>
-        <p class="sub">Any questions?</p>
+        <div class="split">
+            <div class="txt">
+                <h1>Thank You!</h1>
+                <p class="sub" style="font-size:2.4vw">Any questions?</p>
+                <p class="sub" style="font-size:1.5vw;margin-top:4vh">Polymerization &middot; Chemistry (CHEM-1103)<br>
+                    Course Teacher: Most. Nusrat Jahan, Lecturer, AMUST<br>
+                    Presented by Md. Jamal Uddin &middot; ID: 1012620005101018 &middot; Batch: 7th</p>
+            </div>
+            <svg class="fig vis" id="ty" viewBox="0 0 460 340" aria-label="Interactive polymer builder">
+<text class="lbl" x="230" y="22" text-anchor="middle">Click the monomers to build a polymer chain!</text>
+<circle class="ghost" cx="50" cy="275" r="22"/><circle class="ghost" cx="122" cy="275" r="22"/><circle class="ghost" cx="194" cy="275" r="22"/><circle class="ghost" cx="266" cy="275" r="22"/><circle class="ghost" cx="338" cy="275" r="22"/><circle class="ghost" cx="410" cy="275" r="22"/><line class="tybond" id="tb0" x1="50" y1="275" x2="122" y2="275"/><line class="tybond" id="tb1" x1="122" y1="275" x2="194" y2="275"/><line class="tybond" id="tb2" x1="194" y1="275" x2="266" y2="275"/><line class="tybond" id="tb3" x1="266" y1="275" x2="338" y2="275"/><line class="tybond" id="tb4" x1="338" y1="275" x2="410" y2="275"/><g class="tymono" data-i="0" style="transform:translate(60px,60px)"><g class="tybob" style="animation-delay:0.0s"><circle r="22" class="tyc c0"/><text class="tyt" y="6" text-anchor="middle">M</text></g></g><g class="tymono" data-i="1" style="transform:translate(170px,40px)"><g class="tybob" style="animation-delay:0.37s"><circle r="22" class="tyc c1"/><text class="tyt" y="6" text-anchor="middle">M</text></g></g><g class="tymono" data-i="2" style="transform:translate(290px,70px)"><g class="tybob" style="animation-delay:0.74s"><circle r="22" class="tyc c0"/><text class="tyt" y="6" text-anchor="middle">M</text></g></g><g class="tymono" data-i="3" style="transform:translate(390px,50px)"><g class="tybob" style="animation-delay:1.1099999999999999s"><circle r="22" class="tyc c1"/><text class="tyt" y="6" text-anchor="middle">M</text></g></g><g class="tymono" data-i="4" style="transform:translate(110px,140px)"><g class="tybob" style="animation-delay:1.48s"><circle r="22" class="tyc c0"/><text class="tyt" y="6" text-anchor="middle">M</text></g></g><g class="tymono" data-i="5" style="transform:translate(330px,150px)"><g class="tybob" style="animation-delay:1.85s"><circle r="22" class="tyc c1"/><text class="tyt" y="6" text-anchor="middle">M</text></g></g>
+<text class="tydone" id="tydone" x="230" y="335" text-anchor="middle">Polymer complete!</text>
+</svg>
+        </div>
     </section>
 
     <div class="n" id="n"></div>
@@ -762,6 +789,35 @@
         addEventListener('keydown', e => { if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) show(i + 1); if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1); if (e.key == 'f') document.documentElement.requestFullscreen() });
         addEventListener('click', () => show(i + 1)); show(0);
     </script>
+
+<script>
+(function () {
+  var svg = document.getElementById('ty'); if (!svg) return;
+  var monos = [].slice.call(svg.querySelectorAll('.tymono'));
+  var init = monos.map(function (m) { return m.style.transform; });
+  var count = 0, timer = null;
+  var done = document.getElementById('tydone');
+  svg.addEventListener('click', function (e) { e.stopPropagation(); });
+  monos.forEach(function (m, i) {
+    m.addEventListener('click', function () {
+      if (m.classList.contains('joined')) return;
+      m.classList.add('joined');
+      m.style.transform = 'translate(' + (50 + count * 72) + 'px,275px)';
+      if (count > 0) document.getElementById('tb' + (count - 1)).classList.add('on');
+      count++;
+      if (count === monos.length) {
+        done.classList.add('on');
+        timer = setTimeout(reset, 4000);
+      }
+    });
+  });
+  function reset() {
+    count = 0; done.classList.remove('on');
+    monos.forEach(function (m, i) { m.classList.remove('joined'); m.style.transform = init[i]; });
+    [].forEach.call(svg.querySelectorAll('.tybond'), function (b) { b.classList.remove('on'); });
+  }
+})();
+</script>
 </body>
 
 </html>
